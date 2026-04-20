@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="The Vault — Decentralized video archival & verification tool. Preserve videos from X and Telegram on IPFS forever.">
+    <title>The Vault — Decentralized Video Archival</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="bg-grid"></div>
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+    <div class="bg-glow bg-glow-3"></div>
+
+    <!-- Main App -->
+    <div id="app">
+        <!-- Header -->
+        <header class="header" id="header">
+            <div class="header-brand">
+                <div class="logo" id="logo">
+                    <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                        <rect x="2" y="6" width="28" height="20" rx="3" stroke="url(#grad1)" stroke-width="2"/>
+                        <path d="M2 11H30" stroke="url(#grad1)" stroke-width="1.5" opacity="0.5"/>
+                        <rect x="8" y="14" width="16" height="8" rx="1.5" fill="url(#grad1)" opacity="0.15"/>
+                        <path d="M14 16.5L20 18L14 19.5V16.5Z" fill="url(#grad1)"/>
+                        <circle cx="6" cy="8.5" r="1" fill="#FF6B6B"/>
+                        <circle cx="9.5" cy="8.5" r="1" fill="#FFD93D"/>
+                        <circle cx="13" cy="8.5" r="1" fill="#6BCB77"/>
+                        <defs>
+                            <linearGradient id="grad1" x1="0" y1="0" x2="32" y2="32">
+                                <stop offset="0%" stop-color="#00F5FF"/>
+                                <stop offset="100%" stop-color="#8B5CF6"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                    <span class="logo-text">THE VAULT</span>
+                </div>
+            </div>
+
+            <nav class="header-nav" id="nav">
+                <button class="nav-btn active" data-section="vault" id="nav-vault">
+                    <span class="nav-icon">🔐</span>
+                    <span>Vault</span>
+                </button>
+                <button class="nav-btn" data-section="archive" id="nav-archive">
+                    <span class="nav-icon">📦</span>
+                    <span>Archive</span>
+                </button>
+                <button class="nav-btn" data-section="verify" id="nav-verify">
+                    <span class="nav-icon">🔍</span>
+                    <span>Verify</span>
+                </button>
+            </nav>
+
+            <div class="header-status">
+                <div class="status-dot" id="status-dot"></div>
+                <span class="status-text" id="status-text">Connecting...</span>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main" id="main">
+
+            <!-- ============ VAULT SECTION ============ -->
+            <section class="section active" id="section-vault">
+                <div class="section-header">
+                    <h1 class="section-title">
+                        <span class="title-icon">🔐</span>
+                        Vault a Video
+                    </h1>
+                    <p class="section-desc">
+                        Paste a URL from <strong>X (Twitter)</strong> or <strong>Telegram</strong>. 
+                        The Vault will download the video, hash it, scrape its context, 
+                        and preserve it on <strong>IPFS</strong> — forever.
+                    </p>
+                </div>
+
+                <div class="vault-form-container">
+                    <form id="vault-form" class="vault-form">
+                        <div class="input-group">
+                            <div class="input-wrapper">
+                                <span class="input-icon">🔗</span>
+                                <input 
+                                    type="url" 
+                                    id="vault-url" 
+                                    class="vault-input" 
+                                    placeholder="Paste video URL from X or Telegram..."
+                                    required
+                                    autocomplete="off"
+                                >
+                                <div class="platform-badge" id="platform-badge" style="display:none;">
+                                    <span id="platform-icon"></span>
+                                    <span id="platform-name"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-options">
+                            <label class="checkbox-label" id="scrape-toggle">
+                                <input type="checkbox" id="vault-scrape" checked>
+                                <span class="checkbox-custom"></span>
+                                <span>Scrape metadata (screenshot + comments)</span>
+                            </label>
+                        </div>
+
+                        <button type="submit" class="vault-btn" id="vault-submit">
+                            <span class="btn-icon">⚡</span>
+                            <span class="btn-text">Vault It</span>
+                            <div class="btn-glow"></div>
+                        </button>
+                    </form>
+
+                    <!-- Active Vault Progress -->
+                    <div id="vault-progress" class="vault-progress" style="display:none;">
+                        <div class="progress-header">
+                            <span class="progress-title">Vaulting in progress...</span>
+                            <span class="progress-id" id="progress-vault-id"></span>
+                        </div>
+                        <div class="progress-steps" id="progress-steps">
+                            <div class="step" data-step="pending">
+                                <div class="step-indicator"></div>
+                                <span class="step-label">Queued</span>
+                            </div>
+                            <div class="step" data-step="downloading">
+                                <div class="step-indicator"></div>
+                                <span class="step-label">Downloading</span>
+                            </div>
+                            <div class="step" data-step="scraping_metadata">
+                                <div class="step-indicator"></div>
+                                <span class="step-label">Scraping</span>
+                            </div>
+                            <div class="step" data-step="hashing">
+                                <div class="step-indicator"></div>
+                                <span class="step-label">Hashing</span>
+                            </div>
+                            <div class="step" data-step="uploading_to_ipfs">
+                                <div class="step-indicator"></div>
+                                <span class="step-label">IPFS Upload</span>
+                            </div>
+                            <div class="step" data-step="completed">
+                                <div class="step-indicator"></div>
+                                <span class="step-label">Complete</span>
+                            </div>
+                        </div>
+                        <div class="progress-details" id="progress-details"></div>
+                    </div>
+                </div>
+
+                <!-- How It Works -->
+                <div class="info-cards">
+                    <div class="info-card">
+                        <div class="info-icon">📥</div>
+                        <h3>Download</h3>
+                        <p>yt-dlp grabs the video in highest quality before it can be deleted.</p>
+                    </div>
+                    <div class="info-card">
+                        <div class="info-icon">🔏</div>
+                        <h3>Hash</h3>
+                        <p>SHA-256 fingerprint proves the file hasn't been tampered with.</p>
+                    </div>
+                    <div class="info-card">
+                        <div class="info-icon">📸</div>
+                        <h3>Scrape</h3>
+                        <p>Screenshot + comments preserve the social context forever.</p>
+                    </div>
+                    <div class="info-card">
+                        <div class="info-icon">🌐</div>
+                        <h3>Decentralize</h3>
+                        <p>Uploaded to IPFS — no single server can delete it.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============ ARCHIVE SECTION ============ -->
+            <section class="section" id="section-archive">
+                <div class="section-header">
+                    <h1 class="section-title">
+                        <span class="title-icon">📦</span>
+                        Your Archive
+                    </h1>
+                    <p class="section-desc">
+                        Browse all vaulted content. Each item is preserved with its SHA-256 hash and IPFS CID.
+                    </p>
+                </div>
+
+                <!-- Filters -->
+                <div class="archive-controls">
+                    <div class="search-box">
+                        <span class="search-icon">🔎</span>
+                        <input type="text" id="archive-search" class="search-input" placeholder="Search by title, URL, or uploader...">
+                    </div>
+                    <div class="filter-group">
+                        <select id="filter-platform" class="filter-select">
+                            <option value="">All Platforms</option>
+                            <option value="twitter">X / Twitter</option>
+                            <option value="telegram">Telegram</option>
+                        </select>
+                        <select id="filter-status" class="filter-select">
+                            <option value="">All Status</option>
+                            <option value="completed">Completed</option>
+                            <option value="pending">Pending</option>
+                            <option value="downloading">Downloading</option>
+                            <option value="failed">Failed</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Archive Grid -->
+                <div class="archive-grid" id="archive-grid">
+                    <!-- Cards populated by JS -->
+                </div>
+
+                <!-- Empty State -->
+                <div class="empty-state" id="archive-empty" style="display:none;">
+                    <div class="empty-icon">📭</div>
+                    <h3>No vaults yet</h3>
+                    <p>Go to the Vault tab and paste a URL to get started.</p>
+                </div>
+
+                <!-- Pagination -->
+                <div class="pagination" id="pagination" style="display:none;">
+                    <button class="page-btn" id="page-prev">← Previous</button>
+                    <span class="page-info" id="page-info"></span>
+                    <button class="page-btn" id="page-next">Next →</button>
+                </div>
+            </section>
+
+            <!-- ============ VERIFY SECTION ============ -->
+            <section class="section" id="section-verify">
+                <div class="section-header">
+                    <h1 class="section-title">
+                        <span class="title-icon">🔍</span>
+                        Verify Integrity
+                    </h1>
+                    <p class="section-desc">
+                        Check if a vaulted file has been tampered with by re-computing its SHA-256 hash.
+                    </p>
+                </div>
+
+                <div class="verify-form-container">
+                    <div class="input-group">
+                        <div class="input-wrapper">
+                            <span class="input-icon">🆔</span>
+                            <input 
+                                type="text" 
+                                id="verify-id" 
+                                class="vault-input" 
+                                placeholder="Enter Vault ID to verify..."
+                            >
+                        </div>
+                    </div>
+                    <button class="vault-btn verify-btn" id="verify-submit">
+                        <span class="btn-icon">🔍</span>
+                        <span class="btn-text">Verify</span>
+                        <div class="btn-glow"></div>
+                    </button>
+                </div>
+
+                <!-- Verify Result -->
+                <div id="verify-result" class="verify-result" style="display:none;">
+                    <div class="verify-status" id="verify-status"></div>
+                    <div class="verify-details" id="verify-details"></div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Toast Notifications -->
+        <div class="toast-container" id="toast-container"></div>
+    </div>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/components.js"></script>
+    <script src="/js/app.js"></script>
+</body>
+</html>
